@@ -12,6 +12,23 @@ export default function LadingClient({ site }) {
   const router = useRouter();
   const frame = useRef(null);
   const [query, setQuery] = useState(null);
+  const box = useRef(null);
+  // Avstand fra toppen av siden til iframen (topplinje + meny), målt.
+  const [offset, setOffset] = useState(128);
+
+  // Iframen skal fylle nøyaktig plassen under menyen. Gikk den forbi bunnen
+  // av skjermen (som på mobil med fast minstehøyde), scrollet nettsiden og
+  // appen om hverandre, og den svevende knappen nederst i appen dukket opp og
+  // forsvant. 100svh endrer seg ikke når adresselinjen på mobil skjules.
+  useEffect(() => {
+    const measure = () => {
+      const el = box.current;
+      if (el) setOffset(Math.round(el.getBoundingClientRect().top + window.scrollY));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
   useEffect(() => {
     const gclid = getLocalStorage("gclid") ?? "";
@@ -72,7 +89,10 @@ export default function LadingClient({ site }) {
   return (
     // Appen fyller skjermen under menyen og scroller selv, som Solkartet.
     // 3D-verdenen ligger fast bak innholdet inne i appen.
-    <div style={{ background: "#e4e7f3" }} className="h-[calc(100dvh-125px)] min-h-[560px]">
+    <div
+      ref={box}
+      style={{ background: "#e4e7f3", height: `max(420px, calc(100svh - ${offset}px))` }}
+    >
       {query !== null && (
         <iframe
           ref={frame}
