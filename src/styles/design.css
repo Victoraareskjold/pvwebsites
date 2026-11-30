@@ -471,8 +471,9 @@ video.hero-photo{object-fit:cover}
 
 
 /* Lastebillading på forsiden (28.11.2026, bare nettsteder med config.lading).
-   Følger prosessen (hvit) og ligger før Om oss (lys grå). En tynn linje skiller
-   den fra prosessen; depotet til høyre er en forenklet utgave av /lading. */
+   Ligger rett under løsningskortene (hvit) og før lokal installatør (mørk),
+   flyttet 30.11.2026. En tynn linje skiller den fra kortene; depotet til
+   høyre er en forenklet utgave av /lading. */
 .lading-section{padding-top:0}
 .lading-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:80px;align-items:center;border-top:1px solid #e3e9ec;padding-top:94px}
 .lading-copy h2{max-width:460px}

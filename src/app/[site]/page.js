@@ -3,9 +3,9 @@
 /**
  * Forsiden – designmalen.
  *
- * Seksjonene i rekkefølge: hero, tillitsstripe, løsninger, lokal installatør,
- * regneeksempel, batteri, prosessen, lastebillading (bare nettsteder med
- * config.lading), om oss, kunnskap, FAQ og kontaktbånd.
+ * Seksjonene i rekkefølge: hero, tillitsstripe, løsninger, lastebillading
+ * (bare nettsteder med config.lading), lokal installatør, regneeksempel,
+ * batteri, prosessen, om oss, kunnskap, FAQ og kontaktbånd.
  * Vil du fjerne eller flytte en seksjon, gjør det her.
  */
 
@@ -126,12 +126,12 @@ export default function Page({ params }) {
 
       <TrustStrip />
       <SolutionsSection site={site} language={language} />
+      <LadingSection />
       <LocalSection />
       <SolkartSection />
       <Calculator />
       <BatterySection />
       <ProcessSection />
-      <LadingSection />
       <AboutSection />
 
       <section className="section learn-section">
