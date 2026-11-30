@@ -9,14 +9,14 @@ import { createSupabaseAdminClient } from "../../../../../utils/supabase/client"
  * - Kilde (lead_source): oppref → "openai", gclid → "google",
  *   fbclid → "facebook", ellers "organic". Nettsiden tar bare vare på den
  *   siste klikk-ID-en, så det finnes høyst én.
- * - Type (lead_type): "lading" for bedriftslading, ellers "sol". Ladeleads får
- *   status 23 og havner i pipelinekolonnen «Lading – nye henvendelser».
- *   Solleads får status 6 (Kontakter) som før.
+ * - Type (lead_type): "lading" for bedriftslading, ellers "sol". Alle leads
+ *   kommer inn under Kontakter (status 6) i dashbordet. Ladekontakter har
+ *   merket «Lading» og flyttes til ladekolonnen i pipelinen med «Opprett avtale».
  * - Varsel: e-post til LEAD_NOTIFY_TO (kommaseparert) via SMTP_* i .env.
  *   En feil i varslingen stopper aldri lagringen.
  */
 
-const LADING_STATUS = 23;
+// Kontakter i dashbordet. Gjelder både sol og lading (Asbjørn, 30.11.2026).
 const CONTACT_STATUS = 6;
 
 const SOURCE_LABEL = {
@@ -41,6 +41,8 @@ export async function POST(req) {
     const site = clean(body.site, 60);
     const user_address = clean(body.user_address, 300);
     const user_name = clean(body.user_name, 200);
+    // Firma (ladeskjemaet) lagres i eget felt i dashbordet
+    const user_company = clean(body.user_company, 200);
     const user_phone = clean(body.user_phone, 40);
     const user_email = clean(body.user_email, 200);
     const user_equipment = clean(body.user_equipment, 200);
@@ -89,10 +91,11 @@ utmCampaign: ${utmCampaign}
       team_id,
       installer_group_id,
       person_info: user_name,
+      ...(user_company && { company: user_company }),
       address: user_address,
       phone: user_phone,
       email: user_email,
-      status: lead_type === "lading" ? LADING_STATUS : CONTACT_STATUS,
+      status: CONTACT_STATUS,
       lead_source,
       lead_type,
       note,
@@ -101,7 +104,7 @@ utmCampaign: ${utmCampaign}
     let { data: lead, error: leadError } = await client.from("leads").insert(row).select().single();
 
     // Til migreringen for lead_type er kjørt i Supabase: lagre uten kolonnen,
-    // så ingen leads går tapt. Typen står fortsatt i notatet og i statusen.
+    // så ingen leads går tapt. Typen står fortsatt i notatet («Type: Lading»).
     if (leadError && /lead_type/.test(leadError.message || "")) {
       console.warn("[leads/create] lead_type mangler i databasen, lagrer uten kolonnen");
       const { lead_type: _omit, ...withoutType } = row;
@@ -110,7 +113,7 @@ utmCampaign: ${utmCampaign}
 
     if (leadError) throw leadError;
 
-    await notify({ lead, site, lead_type, lead_source, user_name, user_phone, user_email, user_address, user_equipment, user_comment, utmCampaign });
+    await notify({ lead, site, lead_type, lead_source, user_name, user_company, user_phone, user_email, user_address, user_equipment, user_comment, utmCampaign });
 
     return NextResponse.json({ success: true, lead });
   } catch (err) {
@@ -140,12 +143,13 @@ async function notify(d) {
   const dashboard = process.env.LEAD_DASHBOARD_URL
     ? `${process.env.LEAD_DASHBOARD_URL.replace(/\/$/, "")}/dashboard/leads/${d.lead.id}`
     : "";
-  const subject = `Nytt lead (${kind}) – ${d.user_name} – ${source}`;
+  const subject = `Nytt lead (${kind}) – ${d.user_company || d.user_name} – ${source}`;
 
   const rows = [
     ["Type", kind],
     ["Kilde", source],
     ["Nettside", d.site],
+    ["Firma", d.user_company],
     ["Navn", d.user_name],
     ["Telefon", d.user_phone],
     ["E-post", d.user_email],
