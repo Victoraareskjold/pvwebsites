@@ -16,11 +16,13 @@ export default function LadingClient({ site }) {
   useEffect(() => {
     const gclid = getLocalStorage("gclid") ?? "";
     const fbclid = getLocalStorage("fbclid") ?? "";
+    const oppref = getLocalStorage("oppref") ?? "";
     const utm = getLocalStorage("utmCampaign") ?? "";
     const params = new URLSearchParams({
       site,
       ...(gclid && { gclid }),
       ...(fbclid && { fbclid }),
+      ...(oppref && { oppref }),
       ...(utm && { utm_campaign: utm }),
     });
     setQuery(params.toString());

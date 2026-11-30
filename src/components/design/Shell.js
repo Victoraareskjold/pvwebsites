@@ -148,6 +148,7 @@ export function SiteShell({ site, language = "nb", children }) {
           user_comment: data.get("user_comment"),
           gclid: data.get("gclid"),
           fbclid: data.get("fbclid"),
+          oppref: data.get("oppref"),
           utmCampaign: data.get("utmCampaign"),
         }),
       });
@@ -421,6 +422,7 @@ export function SiteShell({ site, language = "nb", children }) {
 
           <input type="hidden" name="gclid" value={getLocalStorage("gclid") ?? ""} readOnly />
           <input type="hidden" name="fbclid" value={getLocalStorage("fbclid") ?? ""} readOnly />
+          <input type="hidden" name="oppref" value={getLocalStorage("oppref") ?? ""} readOnly />
           <input type="hidden" name="utmCampaign" value={getLocalStorage("utmCampaign") ?? ""} readOnly />
         </form>
       </Dialog>

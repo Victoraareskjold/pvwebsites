@@ -50,6 +50,7 @@ export default function FormModal({ isOpen, onClose }) {
         user_comment: comment,
         gclid: formData.get("gclid"),
         fbclid: formData.get("fbclid"),
+        oppref: formData.get("oppref"),
         utmCampaign: formData.get("utmCampaign"),
       }),
     });
@@ -225,6 +226,11 @@ export default function FormModal({ isOpen, onClose }) {
             type="hidden"
             name="fbclid"
             value={getLocalStorage("fbclid") ?? ""}
+          />
+          <input
+            type="hidden"
+            name="oppref"
+            value={getLocalStorage("oppref") ?? ""}
           />
           <input
             type="hidden"
