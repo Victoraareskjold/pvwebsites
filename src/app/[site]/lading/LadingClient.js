@@ -34,15 +34,40 @@ export default function LadingClient({ site }) {
       const data = event.data;
       if (!data || data.source !== "pvdepot") return;
 
-      // Leadet er lagret av appen. /takk teller konverteringen via
-      // Consentify/GTM, akkurat som for vanlige leads.
+      // Appen ber oss lagre leadet. Vi sender det fra kundens nettleser til
+      // vår egen /api/leads/create, som sol-skjemaene. Kall fra pvdepot-
+      // serveren stoppes av Vercel-brannmuren (Security Checkpoint, 429).
+      if (data.type === "submit-lead" && data.requestId && data.payload) {
+        const reply = (ok, error) =>
+          event.source?.postMessage(
+            { source: "pvwebsites", type: "lead-result", requestId: data.requestId, ok, error },
+            APP_ORIGIN,
+          );
+        fetch("/api/leads/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...data.payload, site }),
+        })
+          .then(async (res) => {
+            if (res.ok) return reply(true);
+            const body = await res.json().catch(() => ({}));
+            reply(false, body.error === "Missing required fields"
+              ? "Fyll ut alle feltene."
+              : "Vi fikk ikke lagret henvendelsen. Prøv igjen, eller ring oss.");
+          })
+          .catch(() => reply(false, "Vi fikk ikke lagret henvendelsen. Prøv igjen, eller ring oss."));
+        return;
+      }
+
+      // Leadet er lagret. /takk teller konverteringen via Consentify,
+      // akkurat som for vanlige leads.
       if (data.type === "lead") {
         router.push("/takk");
       }
     }
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [router]);
+  }, [router, site]);
 
   return (
     // Appen fyller skjermen under menyen og scroller selv, som Solkartet.
