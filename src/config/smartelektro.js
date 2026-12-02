@@ -32,6 +32,11 @@ export default {
   // Bare Smart Elektro Sol har ladesiden (eksklusivt blant partnerne ut 2027).
   lading: true,
 
+  // Leads varsles bare med Soleklart-e-posten fra /api/leads/create (SMTP),
+  // ikke i tillegg via EmailJS. Gjelder tilbudsskjemaet og skjemaet i
+  // solkartet. Uten dette får installatøren to e-poster per innsending.
+  soleklartLeadEmail: true,
+
   // Området vises i toppfeltet, i hero og i seksjonen om lokal installatør.
   region: "Oslo, Lillestrøm og omegn",
 

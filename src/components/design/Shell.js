@@ -6,8 +6,9 @@
  *
  * Alt lokalt innhold (logo, tekst, e-post, adresse, org.nr.) leses fra
  * site-configen i src/config/<nettsted>.js – akkurat som før.
- * Selve innsendingen går fortsatt til /api/leads/create + EmailJS og
- * videre til /takk, som i FormModal.
+ * Selve innsendingen går til /api/leads/create (lagrer og varsler på
+ * e-post) og videre til /takk. EmailJS sendes i tillegg bare for nettsteder
+ * uten soleklartLeadEmail i configen.
  */
 
 import Link from "next/link";
@@ -165,12 +166,16 @@ export function SiteShell({ site, language = "nb", children }) {
       return;
     }
 
-    emailjs.sendForm(
-      process.env.NEXT_PUBLIC_SERVICE_ID,
-      process.env.NEXT_PUBLIC_TEMPLATE_ID,
-      formRef.current,
-      process.env.NEXT_PUBLIC_PUBLIC_KEY,
-    );
+    // /api/leads/create har allerede sendt varselet. EmailJS bare for
+    // nettsteder som ikke er flyttet over (se soleklartLeadEmail i configen).
+    if (!config.soleklartLeadEmail) {
+      emailjs.sendForm(
+        process.env.NEXT_PUBLIC_SERVICE_ID,
+        process.env.NEXT_PUBLIC_TEMPLATE_ID,
+        formRef.current,
+        process.env.NEXT_PUBLIC_PUBLIC_KEY,
+      );
+    }
 
     setError("");
     setLoading(false);

@@ -62,12 +62,14 @@ export default function FormModal({ isOpen, onClose }) {
       return;
     }
 
-    emailjs.sendForm(
-      process.env.NEXT_PUBLIC_SERVICE_ID,
-      process.env.NEXT_PUBLIC_TEMPLATE_ID,
-      formRef.current,
-      process.env.NEXT_PUBLIC_PUBLIC_KEY,
-    );
+    if (!config?.soleklartLeadEmail) {
+      emailjs.sendForm(
+        process.env.NEXT_PUBLIC_SERVICE_ID,
+        process.env.NEXT_PUBLIC_TEMPLATE_ID,
+        formRef.current,
+        process.env.NEXT_PUBLIC_PUBLIC_KEY,
+      );
+    }
     setErrorMessage("");
     setLoading(false);
     formRef.current.reset();
